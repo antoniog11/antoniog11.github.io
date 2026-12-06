@@ -1,0 +1,143 @@
+# Pages CMS configuration for antoniog11.github.io (Jekyll + Minimal Mistakes).
+# Docs: https://pagescms.org/docs/reference.md and https://pagescms.org/docs/configuration/
+# This file only tells the CMS what it may edit. It does not change the build.
+
+settings:
+  content:
+    # Keep front matter keys the forms below do not list (layout, permalink,
+    # author_profile, gallery1, ...). Without this, saving would delete them.
+    merge: true
+
+# Upload folders. "input" is the repo folder, "output" is the path written into
+# content. A field uses the first library unless it picks one with options.media.
+media:
+  - name: posts
+    label: Post files
+    input: assets/posts
+    output: /assets/posts
+    categories: [image, document]
+    rename: safe
+  - name: research
+    label: Research files
+    input: assets/research
+    output: /assets/research
+    categories: [image, document]
+    rename: safe
+  - name: images
+    label: Site images
+    input: assets/images
+    output: /assets/images
+    categories: [image]
+    rename: safe
+
+content:
+  # Blog posts: _posts/YYYY-MM-DD-slug.md, published at /<slug>/.
+  # _config.yml sets "permalink: /:categories/:title/" and posts have no
+  # categories, so the URL slug is the file name after the date. "field: create"
+  # shows an editable file name when you create a post, so you can shorten it.
+  - name: posts
+    label: Posts
+    type: collection
+    path: _posts
+    subfolders: false # only flat _posts/*.md files are posts
+    filename:
+      template: "{year}-{month}-{day}-{primary}.md"
+      field: create
+    view:
+      fields: [title, date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - name: date
+        label: Date
+        type: date
+        required: true
+        # Same shape as existing posts, e.g. "2023-11-17 11:08 -0800".
+        # "xx" is the UTC offset; the docs say it is written in the server's
+        # timezone, so the offset (not the moment in time) may change on save.
+        options: { time: true, format: "yyyy-MM-dd HH:mm xx" }
+      - { name: excerpt, label: Excerpt, type: text }
+      - { name: tags, label: Tags, type: string, list: true }
+      - name: body
+        label: Post
+        type: rich-text
+        options:
+          media: posts
+          # Keep Liquid such as {% post_url ... %} intact in the visual editor.
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+
+  # Research entries: _research/<slug>.md, published at /research/<slug>/.
+  # The gallery1/gallery2 lists stay in the file untouched (merge keeps them).
+  - name: research
+    label: Research
+    type: collection
+    path: _research
+    filename:
+      template: "{primary}.md"
+      field: create
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: excerpt, label: Excerpt, type: text }
+      - { name: tags, label: Tags, type: string, list: true }
+      - name: header
+        label: Header
+        type: object
+        fields:
+          - { name: teaser, label: Teaser image (grid thumbnail), type: image, options: { media: research } }
+      - name: body
+        label: Body
+        type: rich-text
+        options:
+          media: research
+          preserve:
+            - { start: "{{", end: "}}" }
+            - { start: "{%", end: "%}" }
+
+  # Project entries: _projects/<slug>.md, published at /projects/<slug>/.
+  # The body is edited as Markdown source, not in the visual editor, because
+  # fourier.md contains <input>, <button onclick=...> and <canvas>, and the
+  # rich-text docs say form controls and event handlers are always removed.
+  - name: projects
+    label: Projects
+    type: collection
+    path: _projects
+    filename:
+      template: "{primary}.md"
+      field: create
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: excerpt, label: Excerpt, type: text }
+      - name: header
+        label: Header
+        type: object
+        fields:
+          - { name: image, label: Header image, type: image, options: { media: images } }
+          - { name: teaser, label: Teaser image (grid thumbnail), type: image, options: { media: images } }
+      - { name: body, label: Body (Markdown source), type: code, options: { format: markdown } }
+
+  # About page: _pages/about.md, published at /about/ (its permalink key is kept).
+  - name: about
+    label: About page
+    type: file
+    path: _pages/about.md
+    operations: false # no delete button for this file
+    fields:
+      - { name: title, label: Title, type: string, required: true }
+      - { name: body, label: Body, type: rich-text, options: { media: images } }
+
+  # Top menu: _data/navigation.yml, a "main" list of { title, url }.
+  - name: navigation
+    label: Menu
+    type: file
+    path: _data/navigation.yml
+    operations: false # no delete button for this file
+    fields:
+      - name: main
+        label: Top menu links
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Label, type: string, required: true }
+          - { name: url, label: Link, type: string, required: true }
